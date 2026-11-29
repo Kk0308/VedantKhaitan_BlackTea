@@ -1,0 +1,620 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Black Tea Export Portal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: dark tea-green rail on the left, one step at a time on the right, a live summary strip above every step. */
+:root{
+  --bg:#F2F6F4; --panel:#FFFFFF; --ink:#12231D; --mute:#5A6E66; --line:#DCE6E1; --soft:#EAF1EE;
+  --rail:#0E2A22; --railink:#D9EBE3; --railmute:#8FB3A5;
+  --jade:#1F8F6B; --jade-d:#16694F; --jade-soft:#DDF1E8;
+  --amber:#C98512; --amber-soft:#FBEFD3; --bad:#C0392B; --bad-soft:#FADDD8;
+  --shadow:0 1px 2px rgba(14,42,34,.06),0 6px 20px rgba(14,42,34,.06);
+  --f-body:'Manrope',system-ui,sans-serif; --f-num:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1612; --panel:#13241E; --ink:#E4F0EB; --mute:#93AAA1; --line:#25392F; --soft:#1A2D26;
+  --rail:#07100D; --railink:#D9EBE3; --railmute:#7FA394;
+  --jade:#46C39A; --jade-d:#46C39A; --jade-soft:#17382D;
+  --amber:#EDB44F; --amber-soft:#3A2E14; --bad:#F08A7C; --bad-soft:#3D1F1B;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1612; --panel:#13241E; --ink:#E4F0EB; --mute:#93AAA1; --line:#25392F; --soft:#1A2D26;
+  --rail:#07100D; --railink:#D9EBE3; --railmute:#7FA394;
+  --jade:#46C39A; --jade-d:#46C39A; --jade-soft:#17382D;
+  --amber:#EDB44F; --amber-soft:#3A2E14; --bad:#F08A7C; --bad-soft:#3D1F1B;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+aside.rail{background:var(--rail);color:var(--railink);padding:22px 16px;position:sticky;top:0;align-self:start;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{flex:0 0 auto}
+.brand b{display:block;font-size:17px;line-height:1.2;font-weight:800}
+.brand span{font-size:12.5px;color:var(--railmute)}
+.rail nav{display:flex;flex-direction:column;gap:4px}
+.rail nav button{display:flex;gap:12px;align-items:center;text-align:left;background:transparent;border:0;border-radius:10px;padding:11px 12px;color:var(--railink);cursor:pointer;font-weight:600;font-size:15px}
+.rail nav button i{font-style:normal;flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--railmute);display:grid;place-items:center;font-size:12.5px;font-family:var(--f-num)}
+.rail nav button:hover{background:rgba(255,255,255,.07)}
+.rail nav button[aria-current=step]{background:var(--jade);color:#fff}
+.rail nav button[aria-current=step] i{border-color:#fff;background:#fff;color:#16694F}
+.rail nav button.done i{background:var(--jade);border-color:var(--jade);color:#fff}
+.rail .tip{font-size:13px;color:var(--railmute);line-height:1.5;margin-top:auto}
+main{padding:22px max(16px,env(safe-area-inset-right,0px)) 40px 28px;min-width:0}
+.topbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.topbar h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.topbar .sub{color:var(--mute);font-size:14px}
+.tb{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 13px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--jade)}
+.btn.pri{background:var(--jade);border-color:var(--jade);color:#fff}.btn.pri:hover{background:var(--jade-d)}
+:root[data-theme="dark"] .btn.pri{color:#06130E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.pri{color:#06130E}}
+.btn.sm{padding:5px 10px;font-size:13px}.btn.on{background:var(--jade-soft);border-color:var(--jade);color:var(--jade-d)}
+.btn.del{color:var(--bad)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.rail nav button:focus-visible{outline:2.5px solid var(--amber);outline-offset:2px}
+.sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.sum .c{background:var(--panel);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.sum .l{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.sum .v{font-family:var(--f-num);font-weight:700;font-size:clamp(15px,1.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum .v.good{color:var(--jade-d)}.sum .v.bad{color:var(--bad)}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:600;font-size:14.5px;margin-bottom:16px}
+.verdict.good{background:var(--jade-soft);color:var(--jade-d)}.verdict.mid{background:var(--amber-soft);color:var(--amber)}.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.card{background:var(--panel);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-bottom:16px;min-width:0}
+.card>h2{margin:0 0 2px;font-size:21px;letter-spacing:-.01em}
+.card>.why{margin:0 0 16px;color:var(--mute);max-width:78ch}
+h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--jade-d)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px}
+.cols>*{min-width:0}
+.help{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mute);margin:0 0 14px}
+.help b{color:var(--ink)}
+.msg{border-radius:10px;padding:10px 14px;font-size:14.5px;margin-top:12px}
+.msg.ok{background:var(--jade-soft)}.msg.warn{background:var(--bad-soft)}.msg.note{background:var(--amber-soft)}
+.fld{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:center;margin:7px 0}
+.fld>label{font-size:14.5px;font-weight:600}
+.fld small{display:block;color:var(--mute);font-weight:500;font-size:12.5px}
+.in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.in input{border:0;background:transparent;padding:8px 10px;width:100%;min-width:0;font-family:var(--f-num);font-size:14.5px}
+.in input:focus-visible{outline:none}.in:focus-within{border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-soft)}
+.in em{font-style:normal;color:var(--mute);font-size:12.5px;padding-right:10px;white-space:nowrap}
+.tin{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:14.5px;min-width:0}
+textarea.tin{resize:vertical;min-height:72px}
+select.tin{font-weight:600}
+.tw{overflow-x:auto;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{background:var(--soft);color:var(--mute);text-align:left;font-weight:700;padding:9px 10px;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tr.pick td{background:var(--jade-soft)}
+table .in input,table .tin{padding:6px 8px;font-size:14px}
+table .tin{border-radius:8px}
+td .badge{display:block;font-size:11.5px;color:var(--mute);font-family:var(--f-num);text-align:right;margin-top:2px}
+.ctl{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,2fr) 52px;gap:10px;align-items:center;margin:8px 0}
+.ctl label{font-size:14.5px;font-weight:600}.ctl output{font-family:var(--f-num);text-align:right;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--jade)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.bar{display:flex;align-items:center;gap:10px;margin:6px 0}
+.bar .nm{width:130px;flex:0 0 auto;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{flex:1;min-width:0;background:var(--soft);height:24px;border-radius:7px;overflow:hidden}
+.bar .fl{display:block;height:100%;background:var(--jade);border-radius:7px}.bar.neg .fl{background:var(--bad)}.bar.top .fl{background:var(--amber)}
+.bar .vl{width:82px;text-align:right;font-family:var(--f-num);font-size:13.5px;flex:0 0 auto;font-weight:700}
+.eq{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-family:var(--f-num);font-size:14px;margin:4px 0 14px}
+.eq .c{border:1.5px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--bg)}
+.eq .res{background:var(--rail);color:#fff;border-color:var(--rail)}.eq .res.neg{background:var(--bad);border-color:var(--bad);color:#fff}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:14.5px}
+.kv>div:nth-child(odd){color:var(--mute)}.kv>div:nth-child(even){font-family:var(--f-num);font-weight:700;text-align:right}
+.ladder{position:relative;height:56px;margin:18px 6px 10px;background:var(--soft);border-radius:10px}
+.ladder .fill{position:absolute;left:0;top:0;bottom:0;background:var(--jade-soft);border-right:3px solid var(--jade);border-radius:10px 0 0 10px}
+.ladder .mk{position:absolute;top:-8px;bottom:-8px;width:0;border-left:2px dashed var(--amber)}
+.ladder .mk.be{border-color:var(--bad)}
+.ladder .mk span{position:absolute;top:-17px;left:4px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.ladder .mk.be span{top:auto;bottom:-17px;color:var(--bad)}.ladder .mk.cl span{color:var(--amber)}
+.route{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.stop{background:var(--rail);color:#fff;border-radius:9px;padding:8px 12px;font-weight:700;font-size:14px}
+.arrow{color:var(--amber);font-weight:800}
+.cl{display:flex;flex-direction:column;gap:6px}
+.cl .it{display:flex;gap:10px;align-items:center}
+.cl input[type=checkbox]{width:20px;height:20px;accent-color:var(--jade);flex:0 0 auto}
+.cl .tin{flex:1}
+.cl .it.done .tin{text-decoration:line-through;color:var(--mute)}
+details{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:14px}
+details summary{cursor:pointer;font-weight:700;font-size:14.5px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+#tools{margin-bottom:16px}
+.snap{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.foot{color:var(--mute);font-size:13px;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--rail);color:#fff;padding:9px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:20}
+@media (max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside.rail{position:static;height:auto;flex-direction:row;align-items:center;padding:12px max(16px,env(safe-area-inset-left,0px));overflow-x:auto;gap:14px}
+ .rail .brand span,.rail .tip{display:none}.rail nav{flex-direction:row}.rail nav button{white-space:nowrap;padding:8px 10px}
+ main{padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+ .sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:520px){.fld{grid-template-columns:1fr}.ctl{grid-template-columns:1fr 1fr 46px}.ctl label{grid-column:1/-1}.ctl input{grid-column:1/3}.card{padding:16px}.bar .nm{width:96px}}
+.sum{grid-template-columns:1.7fr repeat(5,minmax(0,1fr))}
+.lock{background:var(--amber-soft);color:var(--amber);border-radius:6px;padding:1px 7px;font-size:11px;letter-spacing:.05em;margin-left:6px;text-transform:uppercase}
+table.kt td:first-child{color:var(--mute);width:120px;white-space:nowrap}
+td.live{background:var(--soft);font-family:var(--f-num);font-size:13.5px;white-space:nowrap}
+td.live.bad{color:var(--bad);font-weight:700}
+tr.totr td{border-top:2px solid var(--line);border-bottom:0}
+.tw td .in{min-width:84px}
+@media (max-width:900px){.sum{grid-template-columns:repeat(3,minmax(0,1fr))}.sum .c.wide{grid-column:1/-1}}
+.sum .c.wide .v{white-space:normal;font-size:14.5px;line-height:1.35}
+
+.banner{position:relative;border-radius:18px;overflow:hidden;color:#fff;background-color:#2A5A44;background-image:var(--scene);background-size:cover;background-position:center 70%;margin-bottom:16px;isolation:isolate;box-shadow:var(--shadow)}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(7,28,20,.82) 0%,rgba(7,28,20,.5) 55%,rgba(7,28,20,.12) 100%);z-index:-1}
+.banner .bn{padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.banner.tall .bn{min-height:470px;justify-content:space-between}
+.bn-top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.banner h1{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.banner .sub{color:rgba(255,255,255,.85);font-size:14px}
+.banner .who{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:2px 12px;font-weight:700;font-size:13px;margin-bottom:6px;backdrop-filter:blur(4px)}
+.banner .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(4px)}
+.banner .btn:hover{background:rgba(255,255,255,.26)}
+.banner .btn.pri{background:var(--jade);border-color:var(--jade)}
+.hero{max-width:640px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.hero .eyebrow{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#F3D18A}
+.hero h2{margin:6px 0 10px;font-size:clamp(28px,4.4vw,48px);line-height:1.08;letter-spacing:-.025em}
+.hero p{margin:0 0 14px;font-size:16.5px;color:rgba(255,255,255,.92)}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips2 span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:8px}.cta .up{cursor:pointer}
+.who2{font-size:13px;font-weight:700;color:var(--railink);border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);padding:10px 2px;line-height:1.4}
+.who2 span{font-weight:500;color:var(--railmute);font-size:12px}
+.tl{display:flex;flex-direction:column;gap:0;border-left:3px solid var(--jade);margin-left:6px}
+.tli{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:10px 0 10px 18px;position:relative}
+.tli::before{content:"";position:absolute;left:-9px;top:17px;width:13px;height:13px;border-radius:50%;background:var(--panel);border:3px solid var(--jade)}
+.tld{font-family:var(--f-num);font-weight:700;color:var(--jade-d);font-size:14px}
+.tli p{margin:2px 0 0;color:var(--mute);font-size:14.5px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tcard{background:var(--soft);border-radius:12px;padding:14px}.tcard p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.rep{border:1.5px solid var(--line);border-radius:12px;padding:18px 20px;max-height:640px;overflow:auto;background:var(--bg)}
+.rep h1{font-size:24px;margin:0 0 4px;color:var(--jade-d)}.rep h2{font-size:18px;margin:22px 0 8px;border-bottom:2px solid var(--line);padding-bottom:4px}.rep h3{margin:14px 0 6px;font-size:12.5px}
+.rep p{margin:6px 0;font-size:14.5px}.rep .rsub{color:var(--mute)}.rep ul{margin:6px 0;padding-left:20px;font-size:14.5px}
+.rep table{font-size:13px;margin:6px 0 10px}.rep td{border:1px solid var(--line)}.rep th{background:var(--jade);color:#fff}
+@media (max-width:640px){.tli{grid-template-columns:1fr;gap:2px}.banner.tall .bn{min-height:520px}}
+</style>
+
+<div class="app">
+<aside class="rail">
+ <div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#1F8F6B"/><path d="M11 24c0-8 6-13 16-13 0 9-5 15-13 15-1.2 0-2-.5-3-2z" fill="#fff"/><path d="M12 27c4-5 8-8 13-11" stroke="#1F8F6B" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><div><b>Tea Export Portal</b><span id="railSub"></span></div></div>
+ <div class="who2">Vedant Khaitan-DM272088<br><span>Trade Analytics Individual Assignment</span></div>
+ <nav id="nav" aria-label="Steps"></nav>
+ <p class="tip">Everything on every page can be edited. Your changes save in this browser. Use Tools at the top to save snapshots or reset.</p>
+</aside>
+<main>
+ <div class="banner" id="banner"><div class="bn"><div class="bn-top"><div><div class="who">Vedant Khaitan-DM272088</div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
+ <div class="tb"><button class="btn" id="bCur" type="button"></button><button class="btn" id="bTheme" type="button"></button><button class="btn pri" id="bTools" type="button">Tools</button></div></div><div id="bnx"></div></div></div>
+ <div id="tools" hidden></div>
+ <div class="sum" id="sum" aria-live="polite"></div>
+ <div class="verdict" id="verdict"></div>
+ <div id="step"></div>
+ <div class="pager" id="pager"></div>
+ <p class="foot"><b>Vedant Khaitan-DM272088</b> · Trade Analytics Individual Assignment. Sources: ITC Trade Map (HS 090240, 2025 snapshot and 2021–2025 series), Iraqi customs tariff copy, SFDA and trade.gov for Saudi rules, Excel cost model. Route scores, Iraq and Saudi tariffs, and non-Iraq freight and duty are judgement or unverified, as marked.</p>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KEY='teaPortalV3';
+var PROD={name:'Indian Black Tea',hs:'090240',desc:'Black tea (fermented) and partly fermented tea, in packages over 3 kg',form:'Bulk estate-named orthodox and CTC lots',terms:'FOB India; CFR and landed price shown for each buyer market',unit:'Tonnes; prices in US$ per tonne'};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function MK(id,n,imp,g,uv,sh,fl,rt,t,frt,duty,alloc,src){return {id:id,n:n,on:true,imp:imp,g:g,uv:uv,sh:sh,fl:fl,rt:rt,t:t,frt:frt,duty:duty,alloc:alloc,fob:2200,days:108,xfix:0,src:src}}
+var DEF={
+ ccy:'usd',
+ edge:{
+  kpis:[['20.7%','World share, rank #2','$778m of $3,756m (2025)'],['11.2','RCA','Above 4 counts as strong'],['$3,209/t','Unit value','World $2,735, India +17%'],['+7%/yr','5-year growth','World −1%/yr']],
+  rivals:[['Kenya','1,393','87','2,198'],['Sri Lanka','660','61','4,876'],['Rwanda','119','84','2,960']],
+  dest:[['UAE (re-export hub)','170','21.8%'],['Iraq','104','13.4%'],['Russia','64','8.2%'],['China','54','6.9%'],['Iran','50','6.4%']],
+  note:'India reports 63% of Iraq\'s imports, but Iraq\'s own customs record India at 40.5% by value, with Sri Lanka first. We score on India-reported figures and flag the gap. Kenya competes on price and Sri Lanka on quality; our lane is reliable mid-priced orthodox.'},
+ markets:[
+  MK(1,'Iraq',166,16,2636,63,104,2,62850,400,10,100,'Freight and 10% duty from our research; duty unverified'),
+  MK(2,'Saudi Arabia',148,19,5085,18,15,3,29029,250,5,0,'Placeholder freight and price; 5% GCC rate, tea line unconfirmed. Raise the FOB price for premium estate lots.'),
+  MK(3,'Germany',110,0,4058,40,35,4,27123,150,0,0,'Placeholder freight, price and duty'),
+  MK(4,'UK',248,0,2668,22,44,4,92983,150,0,0,'Placeholder freight, price and duty'),
+  MK(5,'Russia',230,-4,2806,28,64,3,81972,250,5,0,'Placeholder freight, price and duty')],
+ nextId:6,
+ bins:{imp:[50,100,200,400],g:[0,3,8,15],uv:[2200,2700,3200,4000],sh:[2,10,20,35],fl:[20,40,80,150]},
+ w:{imp:30,g:25,uv:10,sh:10,fl:10,rt:15},
+ m:{tpc:20,cpw:1,wks:24,rate:10,fixed:30,fx:94,
+  costs:[{n:'Tea at the auction',v:165},{n:'Packing',v:5},{n:'Haulage',v:4},{n:'Port handling',v:2.5},{n:'Certificates',v:1.5},{n:'ECGC cover',v:1},{n:'Overhead',v:3}]},
+ scen:[{n:'Base case',fr:0,pr:0,vo:0,dl:0},{n:'S1 Freight +$100/t',fr:100,pr:0,vo:0,dl:0},{n:'S2 Price −10%',fr:0,pr:10,vo:0,dl:0},{n:'S3 Volume −40%',fr:0,pr:0,vo:40,dl:0},{n:'S4 Payment +90 days',fr:0,pr:0,vo:0,dl:90},{n:'S5 S1 + S2 + S3',fr:100,pr:10,vo:40,dl:0},{n:'S6 Worst: all four',fr:100,pr:10,vo:40,dl:90}],
+ fxList:'80, 85, 90, 94, 98',
+ mitig:[['Route or freight','Pass freight through in the CFR price; Aqaba or Turkey as routes.'],['Price','Sell on grade; hold the break-even floor; cut volume, not price.'],['Payment','80% confirmed letter of credit, 20% advance, ECGC cover.'],['Rupee','Forward contracts for rupee receipts.'],['Concentration','Spread volume over two or more markets as buyers are confirmed.']],
+ route:{stops:'Kolkata or Mundra, Aqaba (Jordan), Baghdad',text:'Iraq route: sea, then about 760 km by truck. About 45 days (assumed). Gulf ports to Iraq are cut off.'},
+ tariffs:[['Iraq','10%*','10%*','10%*','None found'],['Saudi Arabia','5%*','5%*','5%*','None found']],
+ tnote:'*Unverified. MacMap has no Iraq data; the Saudi rate is the GCC general rate and the tea line is not confirmed. No preferential rate was found, and the search for trade remedies was not exhaustive.',
+ ntm:[['SPS','Port lab and health checks'],['TBT','Saudi SABER certificate; Arabic and English labels with day-first dates; Iraq conformity certificate (to confirm)'],['Licensing','Buyer must be a registered importer (to confirm)']],
+ plan:[{t:'Confirm duty and conformity papers with a Baghdad buyer (days 0–30)',d:false},{t:'Register: IEC, RCMC, Tea Board; take ECGC cover (days 0–30)',d:false},{t:'Lab tests on two grades (days 30–60)',d:false},{t:'Send samples to 5 importers across the chosen markets (days 30–60)',d:false},{t:'Pilot of 4 containers (80 t) on confirmed letters of credit (days 60–90)',d:false},{t:'Add the next market only if payments are on time and price holds at break-even or above',d:false}],
+ planB:'Shift weeks to the next-ranked market, for example Saudi Arabia via Jeddah, then Germany and the UK as hedge markets.',
+ later:'Years 2 and 3: annual contracts with at least 3 buyers, a second route via Turkey, Gulf ports when they reopen, and a Saudi premium line of estate-named lots sold in bulk.',
+ notes:{},snaps:[]
+};
+var S=load();
+function load(){try{var j=localStorage.getItem(KEY);if(j){var o=JSON.parse(j),d=clone(DEF);for(var k in o)d[k]=o[k];return d}}catch(e){}return clone(DEF)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},2400)}
+
+function get(p){return p.split('.').reduce(function(o,k){return o==null?o:o[k]},S)}
+function set(p,v){var a=p.split('.'),o=S;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
+function f0(x){return Math.round(x).toLocaleString('en-US')}
+function usd(x){var a=Math.abs(x),s=x<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toFixed(2)+'m':a>=1e3?s+'$'+(a/1e3).toFixed(1)+'k':s+'$'+Math.round(a)}
+function money(x){if(S.ccy==='usd')return usd(x);var v=x*(+S.m.fx||1),a=Math.abs(v),s=v<0?'−':'';return a>=1e7?s+'₹'+(a/1e7).toFixed(2)+' cr':a>=1e5?s+'₹'+(a/1e5).toFixed(2)+' lakh':s+'₹'+f0(a)}
+function nI(path,o){o=o||{};var v=get(path);return '<span class="in"><input type="number" '+(o.id?'id="'+o.id+'" ':'')+'data-k="'+path+'" data-t="n" value="'+esc(v)+'"'+(o.step?' step="'+o.step+'"':' step="any"')+(o.min!=null?' min="'+o.min+'"':'')+(o.max!=null?' max="'+o.max+'"':'')+(o.al?' aria-label="'+esc(o.al)+'"':'')+'>'+(o.u?'<em>'+o.u+'</em>':'')+'</span>'}
+function tI(path,o){o=o||{};return '<input class="tin" '+(o.id?'id="'+o.id+'" ':'')+'data-k="'+path+'" data-t="s" value="'+esc(get(path))+'"'+(o.al?' aria-label="'+esc(o.al)+'"':'')+'>'}
+function fld(id,label,input,hint){return '<div class="fld"><label for="'+id+'">'+label+(hint?'<small>'+hint+'</small>':'')+'</label>'+input+'</div>'}
+function nF(path,label,o){o=o||{};o.id='f_'+path.replace(/\./g,'_');return fld(o.id,label,nI(path,o),o.hint)}
+function tF(path,label){var id='f_'+path.replace(/\./g,'_');return fld(id,label,tI(path,{id:id}))}
+function rowsTable(path,heads){var rows=get(path),h='<div class="tw"><table><tr>';heads.forEach(function(x){h+='<th>'+x+'</th>'});h+='<th></th></tr>';
+ rows.forEach(function(r,i){h+='<tr>';r.forEach(function(c,j){h+='<td>'+tI(path+'.'+i+'.'+j,{al:heads[j]})+'</td>'});h+='<td><button class="btn sm del" type="button" data-act="delRow" data-p="'+path+'" data-i="'+i+'" aria-label="Remove row">✕</button></td></tr>'});
+ return h+'</table></div><div class="chips" style="margin-top:8px"><button class="btn sm" type="button" data-act="addRow" data-p="'+path+'" data-n="'+heads.length+'">+ Add row</button></div>'}
+function mkt(id){return S.markets.filter(function(m){return m.id===id})[0]}
+function onMk(){return S.markets.filter(function(m){return m.on})}
+
+var KEYS=['imp','g','uv','sh','fl','rt'];
+var LAB={imp:'Size',g:'Growth',uv:'Unit value',sh:'India share',fl:'India flow',rt:'Route'};
+var UNIT={imp:'$m',g:'%/yr',uv:'$/t',sh:'%',fl:'$m',rt:'1–5'};
+var PRE=[['Base',[30,25,10,10,10,15]],['No price',[30,25,0,10,15,20]],['Growth',[20,40,5,10,10,15]],['Foothold',[20,15,5,20,30,10]],['Size',[45,15,5,10,10,15]],['Risk-averse',[20,20,5,10,10,35]],['Price weighted',[25,20,20,10,10,15]]];
+var MIX=[['Top market only',[100]],['70 / 30 top two',[70,30]],['50 / 30 / 20 top three',[50,30,20]],['Equal across all on',null]];
+function sc(m,k){if(k==='rt')return Math.max(1,Math.min(5,Math.round(m.rt)||1));var s=1;S.bins[k].forEach(function(t){if(m[k]>=t)s++});return s}
+function tot(m){var s=0,t=0;KEYS.forEach(function(k){s+=S.w[k];t+=S.w[k]*sc(m,k)});return s?t/s:0}
+function ranked(){return onMk().map(function(m){return{m:m,t:tot(m)}}).sort(function(a,b){return b.t-a.t})}
+
+/* economics: shared inputs, per-market deal terms, portfolio and stand-alone views */
+function P(fxo){var m=S.m,o=0;m.costs.forEach(function(c,i){if(i)o+=+c.v||0});var fx=+fxo||+m.fx||1;return{tpc:+m.tpc||0,cpw:+m.cpw||0,wks:+m.wks||0,V:(+m.tpc||0)*(+m.cpw||0)*(+m.wks||0),tea:+(m.costs[0]||{v:0}).v||0,oth:o,rate:(+m.rate||0)/100,fixed:(+m.fixed||0)*1e5/fx,fx:fx}}
+function shares(){var on=onMk(),s=0,r={};on.forEach(function(m){s+=Math.max(0,+m.alloc||0)});on.forEach(function(m,i){r[m.id]=s?Math.max(0,+m.alloc||0)/s:(i?0:1)});return r}
+function mc(m,p,sh,a){sh=sh||{};var vol=p.V*(1-(sh.vo||0)/100)*a,fob=(+m.fob||0)*(1-(sh.pr||0)/100),fin=p.tea*p.rate*((+m.days||0)+(+sh.dl||0))/365,vc=(p.tea+p.oth+fin)*1000/p.fx+(+sh.fr||0),mg=fob-vc,xf=(+m.xfix||0)*1e5/p.fx;
+ return{vol:vol,fob:fob,vc:vc,mg:mg,rev:fob*vol,xf:xf,finINR:fin,c:mg*vol-xf}}
+function port(sh,fxo){var p=P(fxo),sd=shares(),rows=onMk().filter(function(m){return sd[m.id]>0}).map(function(m){return{m:m,a:sd[m.id],r:mc(m,p,sh,sd[m.id])}});
+ var vol=0,rev=0,c=0,xf=0,mgv=0,wc=0;rows.forEach(function(x){vol+=x.r.vol;rev+=x.r.rev;c+=x.r.c;xf+=x.r.xf;mgv+=x.r.mg*x.r.vol;wc+=x.a*p.cpw*p.tpc*1000*(p.tea+p.oth+x.r.finINR)*((+x.m.days||0)/7)/1e7});
+ var avg=vol?mgv/vol:0;return{rows:rows,vol:vol,rev:rev,pf:c-p.fixed,avg:avg,be:avg>0?(p.fixed+xf)/avg:null,p:p,wc:wc}}
+function stand(m,sh){var p=P(),r=mc(m,p,sh,1),pf=r.c-p.fixed;return{r:r,pf:pf,be:r.mg>0?(p.fixed+r.xf)/r.mg:null}}
+function scenP(){return S.scen.map(function(s){return{s:s,r:port(s)}})}
+function worst(){var a=scenP(),w=a[0];a.forEach(function(x){if(x.r.pf<w.r.pf)w=x});return w}
+function mixName(b,short){return b.rows.map(function(x){return x.m.n+' '+Math.round(x.a*100)+'%'}).join(short?' · ':' · ')}
+function applyMix(i){var rk=ranked(),mx=MIX[i][1];S.markets.forEach(function(m){m.alloc=0});
+ if(!mx){onMk().forEach(function(m){m.alloc=100})}else rk.slice(0,mx.length).forEach(function(x,j){x.m.alloc=mx[j]});
+ var s=0;onMk().forEach(function(m){s+=m.alloc});if(!s&&rk[0])rk[0].m.alloc=100}
+
+var STEPS=[{id:'product',t:'Product and code',r:rProduct},{id:'edge',t:'Our edge',r:rEdge},{id:'market',t:'Market choice',r:rMarket},{id:'volume',t:'How much',r:rVolume},{id:'risk',t:'Money and risk',r:rRisk},{id:'access',t:'Access and plan',r:rAccess},{id:'report',t:'Final report',r:rReport}];
+var idx=0;
+function head(n,t,why,help){return '<div class="card"><h2>'+n+' · '+t+'</h2><p class="why">'+why+'</p>'+(help?'<div class="help">'+help+'</div>':'')}
+function notes(k){return '<h3 style="margin-top:18px">My notes for this step</h3><textarea class="tin" data-k="notes.'+k+'" data-t="s" aria-label="Notes" placeholder="Anything you want to remember or say in your presentation">'+esc(S.notes&&S.notes[k]||'')+'</textarea>'}
+function mixButtons(){return '<div class="chips">'+MIX.map(function(x,i){return '<button class="btn sm" type="button" data-act="mix" data-i="'+i+'">'+x[0]+'</button>'}).join('')+'</div>'}
+
+/* ---------- Assam garden scene (drawn in code, no external images) ---------- */
+function sceneSvg(){
+ var W=1600,H=640,o='',seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ o+='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice"><defs>'+
+ '<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4B8DAF"/><stop offset=".5" stop-color="#E7CB8E"/><stop offset="1" stop-color="#F7E5B8"/></linearGradient>'+
+ '<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF4D2" stop-opacity=".95"/><stop offset="1" stop-color="#FFF4D2" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+ o+='<rect width="'+W+'" height="'+H+'" fill="url(#sk)"/><circle cx="1180" cy="300" r="300" fill="url(#gl)"/><circle cx="1180" cy="300" r="44" fill="#FFF3CF"/>';
+ for(var b=0;b<5;b++){var bx=300+b*70+rnd()*30,by=120+rnd()*60;o+='<path d="M'+bx+','+by+' q10,-9 20,0 q10,-9 20,0" fill="none" stroke="#2B4A57" stroke-width="2" opacity=".55"/>'}
+ o+='<path d="M0,330 Q200,270 420,320 T860,300 T1260,330 T1600,290 V420 H0Z" fill="#8FB0A3" opacity=".6"/>';
+ o+='<path d="M0,370 Q260,310 520,360 T980,340 T1380,370 T1600,340 V450 H0Z" fill="#6A9482" opacity=".8"/>';
+ o+='<rect x="0" y="330" width="'+W+'" height="110" fill="url(#ms)"/>';
+ o+='<path d="M0,400 Q300,350 640,395 T1180,380 T1600,405 V500 H0Z" fill="#4E7C62"/>';
+ o+='<rect x="0" y="385" width="'+W+'" height="70" fill="url(#ms)" opacity=".7"/>';
+ o+='<rect x="0" y="410" width="'+W+'" height="'+(H-410)+'" fill="#2E6A3C"/>';
+ for(var i=0;i<26;i++){var t=i/25,y=420+Math.pow(t,1.45)*240,sw=5+t*30,amp=8+t*40,dash=(7+t*34)+' '+(2+t*6),col=i%2?'#3F8346':'#357740';
+  o+='<path d="M-60,'+y+' Q420,'+(y-amp)+' 820,'+y+' T1660,'+y+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>';
+  o+='<path d="M-60,'+(y-sw*.28)+' Q420,'+(y-amp-sw*.28)+' 820,'+(y-sw*.28)+' T1660,'+(y-sw*.28)+'" fill="none" stroke="#6DB063" stroke-width="'+(sw*.25)+'" stroke-dasharray="'+dash+'" stroke-linecap="round" opacity=".65"/>'}
+ o+='<path d="M760,412 C720,470 640,540 560,650" fill="none" stroke="#C9A66B" stroke-width="26" stroke-linecap="round" opacity=".8"/>';
+ o+='<path d="M1060,412 C1090,480 1180,560 1290,650" fill="none" stroke="#C9A66B" stroke-width="20" stroke-linecap="round" opacity=".7"/>';
+ function tree(x,y,s){return '<g><rect x="'+(x-2*s)+'" y="'+(y-62*s)+'" width="'+(4*s)+'" height="'+(62*s)+'" fill="#4A3624"/><ellipse cx="'+x+'" cy="'+(y-66*s)+'" rx="'+(74*s)+'" ry="'+(15*s)+'" fill="#25563A"/><ellipse cx="'+(x-6*s)+'" cy="'+(y-72*s)+'" rx="'+(58*s)+'" ry="'+(11*s)+'" fill="#3C7C4A"/></g>'}
+ [[250,470,1.0],[520,425,.65],[930,432,.7],[1330,462,1.15],[1500,418,.6],[100,570,1.7],[840,560,1.45],[1210,430,.55]].forEach(function(a){o+=tree(a[0],a[1],a[2])});
+ function plucker(x,y,s,c){return '<g transform="translate('+x+','+y+') scale('+s+')"><rect x="-9" y="-30" width="10" height="14" rx="2" fill="#8A5B33"/><ellipse cx="0" cy="-14" rx="7" ry="13" fill="'+c+'"/><circle cx="0" cy="-32" r="5" fill="#8C5A3C"/><path d="M-12,-34 L0,-48 L12,-34Z" fill="#D9B45A"/><rect x="-5" y="-2" width="3" height="12" fill="#5B4636"/><rect x="2" y="-2" width="3" height="12" fill="#5B4636"/></g>'}
+ [[430,510,1.0,'#C2452D'],[490,530,1.15,'#E1A93B'],[690,492,.8,'#2F7C9C'],[1020,505,.9,'#C2452D'],[1130,520,1.1,'#E1A93B'],[1400,540,1.3,'#2F7C9C']].forEach(function(a){o+=plucker(a[0],a[1],a[2],a[3])});
+ return o+'</svg>'}
+function applyScene(){var u='url("data:image/svg+xml,'+encodeURIComponent(sceneSvg())+'")';document.documentElement.style.setProperty('--scene',u)}
+
+/* ---------- Story content ---------- */
+var HIST=[
+ ['Before the 1820s','Wild tea in the Brahmaputra valley','Camellia sinensis var. assamica grows wild in Upper Assam. The Singpho and Khamti peoples already brew it and use the leaf as food.'],
+ ['1823','The Bruce brothers','Scottish trader Robert Bruce is directed to Singpho chief Bessa Gam, who shows him the Assam tea bush. In the early 1830s his brother Charles Bruce sends leaves to Calcutta, where the plant is named as a distinct variety.'],
+ ['1836','The Tea Committee','A Tea Committee team studies the wild plant near Sadiya, and Assam becomes the base for tea in India.'],
+ ['1838–39','First Assam tea in London','The first chests of Assam tea are shipped in 1838 and auctioned in London in January 1839. They sell well.'],
+ ['1839','The Assam Company','The Assam Company, India\'s first joint-stock tea company, is formed. Maniram Dewan, who helped the early planters, is later regarded as the first Indian tea planter.'],
+ ['1881','Indian Tea Association','Planters form the Indian Tea Association in Kolkata to speak for the industry.'],
+ ['1888','India overtakes China','Tea imported into Britain from India exceeds tea from China for the first time.'],
+ ['1953','Tea Act','The Tea Act of 1953 creates the Tea Board of India to regulate and promote the industry.'],
+ ['1970','Guwahati auction','The Guwahati Tea Auction Centre opens and grows into one of the world\'s largest CTC auction centres.'],
+ ['Today','India, world #2','India exports about a fifth of the world\'s bulk black tea by value (HS 090240) and Assam is its largest tea region.']];
+var TYPES=[
+ ['CTC (crush, tear, curl)','Machine-cut small, hard pellets that brew fast and strong. The bulk of Assam tea and of Indian exports. Grades include BOP, BOPF, PF and Dust.'],
+ ['Orthodox','Rolled whole leaf, sold as broken and whole-leaf grades (BOP, FOP, GFOP, TGFOP, FTGFOP). Higher value, the base for premium estate-named lots.'],
+ ['Assam character','Strong, malty, bright red liquor. Second flush (about May to June) gives the "tippy" golden-tipped teas prized by buyers.'],
+ ['Seasons','First flush from March, second flush May to June, monsoon flush July to September, autumn flush October to November.']];
+
+function rProduct(){
+ var tl='';HIST.forEach(function(h){tl+='<div class="tli"><div class="tld">'+h[0]+'</div><div><b>'+h[1]+'</b><p>'+h[2]+'</p></div></div>'});
+ var ty='';TYPES.forEach(function(t){ty+='<div class="tcard"><b>'+t[0]+'</b><p>'+t[1]+'</p></div>'});
+ return '<div class="card"><h2>1 · The product and its history</h2><p class="why">Before any trade numbers, this is what we are exporting and where it comes from.</p></div>'+
+ '<div class="card"><h3>The story of Assam tea</h3><div class="tl">'+tl+'</div><p class="why" style="font-size:12.5px;margin:10px 0 0">Dates for 1823 to 1888 are from the Indian Tea Association and published histories. The 1953 and 1970 entries come from general knowledge and should be confirmed before you cite them.</p></div>'+
+ '<div class="card"><h3>What the trade is made of</h3><div class="tcards">'+ty+'</div></div>'+
+ '<div class="card"><h3>The product in trade terms <span class="lock">Fixed</span></h3><div class="cols"><table class="kt"><tr><td>Product</td><td><b>'+PROD.name+'</b></td></tr><tr><td>HS code</td><td><b>'+PROD.hs+'</b></td></tr><tr><td>Description</td><td>'+PROD.desc+'</td></tr><tr><td>Form</td><td>'+PROD.form+'</td></tr><tr><td>Unit</td><td>'+PROD.unit+'</td></tr><tr><td>Trade terms</td><td>'+PROD.terms+'</td></tr></table>'+
+ '<div><div class="msg ok">Trade data here uses the 6-digit code, the level at which countries compare. National 8 or 10 digit tariff lines are still to be confirmed per market.</div><div class="msg warn">Retail packs of 3 kg or less belong to HS 090230. A branded retail line would leave this code, so premium lines are sold as bulk estate-named lots.</div></div></div>'+notes('product')+'</div>'}
+
+function heroHtml(){return '<div class="hero"><div class="eyebrow">Trade Analytics · Individual Assignment · Export Business Model</div><h2>Indian Black Tea, from the gardens of Assam to the world</h2><p>Bulk black tea, HS 090240. This portal builds the export plan step by step: our edge, the markets, the volume, the money and the risks.</p>'+
+ '<div class="chips2"><span>HS 090240</span><span>India: world #2 exporter</span><span>Assam: India\'s largest tea region</span></div><div class="cta"><button class="btn pri" type="button" data-go="1">Start the plan →</button><label class="btn up" for="bgFile">Use my own garden photo</label><input type="file" id="bgFile" accept="image/*" hidden><button class="btn" type="button" id="bgReset">Use the drawn scene</button></div></div>'}
+function drawBanner(){var b=$('banner');b.className='banner'+(idx===0?' tall':'');$('bnx').innerHTML=idx===0?heroHtml():'';
+ var pic=null;try{pic=localStorage.getItem(KEY+'bg')}catch(e){}b.style.backgroundImage=pic?'linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0)),url("'+pic+'")':'';
+ var f=$('bgFile');if(f)f.addEventListener('change',function(){var fl=f.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var d=r.result;b.style.backgroundImage='url("'+d+'")';try{localStorage.setItem(KEY+'bg',d)}catch(e){toast('Photo shown, but too large to remember after you close this tab')}};r.readAsDataURL(fl)});
+ var rs=$('bgReset');if(rs)rs.addEventListener('click',function(){try{localStorage.removeItem(KEY+'bg')}catch(e){}b.style.backgroundImage='';toast('Drawn scene restored')})}
+
+/* ---------- Report ---------- */
+function robustness(){var out=[],mk=onMk();PRE.forEach(function(p){var best=null,vals=mk.map(function(m){var s=0,t=0;KEYS.forEach(function(k,j){s+=p[1][j];t+=p[1][j]*sc(m,k)});var v=s?t/s:0;if(!best||v>best.v)best={n:m.n,v:v};return v});out.push({n:p[0],w:p[1],vals:vals,top:best.n})});return out}
+function verdictText(B,W){if(B.pf<0)return 'The plan loses '+usd(-B.pf)+' in the base case.';if(W.r.pf<0)return 'The plan is profitable in the base case ('+usd(B.pf)+'), but the scenario "'+W.s.n+'" loses '+usd(-W.r.pf)+'. The risk limits in section 6 are therefore part of the plan.';return 'The plan is profitable in every scenario, with at least '+usd(W.r.pf)+' in the worst one.'}
+function report(){
+ var B=port(),W=worst(),p=B.p,rk=ranked(),mk=onMk(),sd=shares(),R=[],today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+ function H1(t){R.push({t:'h1',x:t})}function H2(t){R.push({t:'h2',x:t})}function Pp(t){R.push({t:'p',x:t})}function UL(a){R.push({t:'ul',x:a})}function TB(h,rows,w){R.push({t:'tb',h:h,r:rows,w:w})}
+ R.push({t:'title',x:'Export Business Model: Indian Black Tea (HS 090240)'});
+ R.push({t:'sub',x:'Prepared by Vedant Khaitan-DM272088 · Trade Analytics Individual Assignment · '+today});
+ H1('Final results at a glance');
+ TB(['Measure','Result'],[['Markets in plan',B.rows.length?mixName(B):'none'],['Volume',f0(B.vol)+' t ('+(p.tpc?(B.vol/p.tpc).toFixed(0):0)+' containers)'],['Revenue (FOB)',usd(B.rev)],['Average margin per tonne','$'+B.avg.toFixed(1)],['Year-1 profit',usd(B.pf)+' (₹'+(B.pf*p.fx/1e5).toFixed(1)+' lakh)'],['Break-even volume',B.be===null?'none':f0(B.be)+' t ('+(B.be/(p.tpc||1)).toFixed(1)+' containers)'],['Price can fall before profit is zero',B.rev?(B.pf/B.rev*100).toFixed(1)+'%':'-'],['Peak working capital','₹'+B.wc.toFixed(2)+' crore'],['Worst scenario',W.s.n+': '+usd(W.r.pf)],['Scorecard leader',rk[0]?rk[0].m.n+' ('+rk[0].t.toFixed(2)+')':'-']],[2,3]);
+ Pp(verdictText(B,W));
+ H1('1. Product and history');
+ TB(['Item','Detail'],[['Product',PROD.name],['HS code',PROD.hs],['Description',PROD.desc],['Form',PROD.form],['Unit',PROD.unit],['Trade terms',PROD.terms]],[1,3]);
+ Pp('Assam tea began as a wild plant in the Brahmaputra valley, known to the Singpho and Khamti peoples. The brothers Robert and Charles Bruce brought it to the notice of the British in the 1820s and 1830s, the first Assam tea was auctioned in London in January 1839, and the Assam Company followed in 1839. Today Assam is India\'s largest tea region and India is the second largest exporter of bulk black tea.');
+ TB(['Date','Event'],HIST.map(function(h){return [h[0],h[1]+'. '+h[2]]}),[1,5]);
+ TB(['Type','Notes'],TYPES.map(function(t){return [t[0],t[1]]}),[1,4]);
+ Pp('Note: retail packs of 3 kg or less are HS 090230; premium lines in this plan are sold as bulk estate-named lots to stay inside HS 090240.');
+ H1('2. Our edge (why India)');
+ TB(['Figure','Measure','Detail'],S.edge.kpis,[1,2,3]);
+ H2('Top rivals (size × similarity)');TB(['Rival','Exports $m','ESI','Unit value $/t'],S.edge.rivals,[2,1,1,1]);
+ H2('Where India sells today (2025)');TB(['Market','Exports $m','% of India'],S.edge.dest,[3,1,1]);
+ Pp(S.edge.note);
+ H1('3. Market choice');
+ Pp('Each candidate market is scored 1 to 5 on six factors using fixed bins, then weighted. The UAE is excluded because it is a re-export hub. Route risk is a judgement score (5 open, 4 delays, 3 congested, 2 main port cut off, 1 closed).');
+ var ws=0;KEYS.forEach(function(k){ws+=S.w[k]});
+ TB(['Factor','Unit','Weight','Score 2 from','Score 3 from','Score 4 from','Score 5 from'],KEYS.map(function(k){var b=S.bins[k]||[];return [LAB[k],UNIT[k],Math.round(S.w[k]/(ws||1)*100)+'%'].concat(k==='rt'?['judgement','','','']:b.map(String))}),[2,1,1,1,1,1,1]);
+ H2('Scorecard: value (score)');
+ TB(['Market','Imports $m','Growth %/yr','Unit value $/t','India share %','India flow $m','Route','Total'],rk.map(function(x){var m=x.m;return [m.n,m.imp+' ('+sc(m,'imp')+')',m.g+' ('+sc(m,'g')+')',f0(m.uv)+' ('+sc(m,'uv')+')',m.sh+' ('+sc(m,'sh')+')',m.fl+' ('+sc(m,'fl')+')',String(sc(m,'rt')),x.t.toFixed(2)]}),[2,1,1,1,1,1,1,1]);
+ H2('Robustness across weight sets');
+ var rb=robustness();TB(['Weight set (size/growth/value/share/flow/route)'].concat(mk.map(function(m){return m.n})).concat(['Top']),rb.map(function(r){return [r.n+' ('+r.w.join('/')+')'].concat(r.vals.map(function(v){return v.toFixed(2)})).concat([r.top])}),[3].concat(mk.map(function(){return 1})).concat([1]));
+ Pp('Decision: '+(B.rows.length?'volume goes to '+mixName(B)+'.':'no market has volume yet.')+' Mirror check: India reports a 63% share of Iraq\'s imports, but Iraq\'s own customs record 40.5% by value, so the India-reported shares are an upper view.');
+ H1('4. How much (volume and money)');
+ var tv=p.V;TB(['Shared assumption','Value'],[['Tonnes per container',String(p.tpc)],['Containers per week',String(p.cpw)],['Weeks shipped',String(p.wks)],['Total volume',f0(tv)+' t'],['Finance rate',(p.rate*100).toFixed(1)+'% a year'],['Shared fixed costs','₹'+(+S.m.fixed).toFixed(1)+' lakh ('+usd(p.fixed)+')'],['Exchange rate','₹'+p.fx+' per $']],[2,2]);
+ var cr=S.m.costs.map(function(c,i){return [c.n,(+c.v).toFixed(2),'$'+f0((+c.v)*1000/p.fx)]}),fin=p.tea*p.rate*108/365;
+ H2('Variable cost build (per kg and per tonne, at 108 days to cash)');
+ TB(['Cost line','₹ per kg','$ per tonne'],cr.concat([['Finance cost on the first line (108 days)',fin.toFixed(2),'$'+f0(fin*1000/p.fx)],['Total variable cost',(p.tea+p.oth+fin).toFixed(2),'$'+f0((p.tea+p.oth+fin)*1000/p.fx)]]),[3,1,1]);
+ H2('Deal terms and result by market');
+ TB(['Market','Share','FOB $/t','Freight $/t','Duty %','Days','Tonnes','% of imports','CFR $/t','Landed $/t','Margin $/t','Profit added'],mk.map(function(m){var a=sd[m.id]||0,r=mc(m,p,{},a),cfr=(+m.fob||0)+(+m.frt||0);return [m.n,Math.round(a*100)+'%',f0(m.fob),f0(m.frt),String(m.duty),String(m.days),f0(r.vol),(m.t?r.vol/m.t*100:0).toFixed(2)+'%',f0(cfr),f0(cfr*(1+(+m.duty||0)/100)),r.mg.toFixed(1),a>0?usd(r.c):'-']}),[2,1,1,1,1,1,1,1,1,1,1,1]);
+ var fobAvg=B.vol?B.rev/B.vol:0;
+ Pp('Plan equation: average FOB $'+f0(fobAvg)+' − cost $'+f0(fobAvg-B.avg)+' = margin $'+B.avg.toFixed(1)+' per tonne × '+f0(B.vol)+' t − fixed costs '+usd(p.fixed)+' = profit '+usd(B.pf)+'.');
+ H2('All countries side by side (as if all volume went to one country)');
+ TB(['Country','Score','Margin $/t','Profit','Break-even t','Volume / 1% of imports','Landed vs avg import price','FOB headroom $/t','Worst-case profit'],mk.map(function(m){var s=stand(m),w=Math.min.apply(null,S.scen.map(function(x){return stand(m,x).pf})),land=((+m.fob||0)+(+m.frt||0))*(1+(+m.duty||0)/100),hd=(+m.uv||0)/(1+(+m.duty||0)/100)-(+m.frt||0)-(+m.fob||0);return [m.n,tot(m).toFixed(2),'$'+s.r.mg.toFixed(1),usd(s.pf),s.be===null?'none':f0(s.be),f0(s.r.vol)+' / '+f0((+m.t||0)*.01),((land/(+m.uv||1)-1)*100).toFixed(0)+'%',(hd<0?'−':'+')+'$'+f0(Math.abs(hd)),usd(w)]}),[2,1,1,1,1,2,2,2,2]);
+ var chk=[];B.rows.forEach(function(x){var sh=x.m.t?x.r.vol/x.m.t*100:0;chk.push(x.m.n+': '+sh.toFixed(2)+'% of its imports ('+f0(x.m.t)+' t), '+(sh<=1?'within':'above')+' the 1% rule of thumb for a new entrant.');if(x.m.n==='Iraq')chk.push('Iraq top-down check: 2.5% of the 18,642 t that Iraq records from India in 2024 is '+f0(.025*18642)+' t.')});if(chk.length)UL(chk);
+ H1('5. Money and risk');
+ TB(['Scenario','Freight lost $/t','Price fall %','Volume fall %','Payment delay days','Volume t','Margin $/t','Profit','vs base','Break-even t'],scenP().map(function(x,i,a){return [x.s.n,String(x.s.fr),String(x.s.pr),String(x.s.vo),String(x.s.dl),f0(x.r.vol),x.r.avg.toFixed(1),usd(x.r.pf),i?usd(x.r.pf-a[0].r.pf):'-',x.r.be===null?'none':f0(x.r.be)]}),[3,1,1,1,1,1,1,1,1,1]);
+ var dayCost=0;B.rows.forEach(function(x){dayCost+=x.r.vol*p.tea*p.rate/365*1000/p.fx});
+ Pp('Tolerances, one at a time, before plan profit reaches zero: price can fall '+(B.rev?(B.pf/B.rev*100).toFixed(1):'-')+'%; freight not recovered can reach $'+f0(B.vol?B.pf/B.vol:0)+'/t; payment can slip about '+(dayCost?f0(B.pf/dayCost):'-')+' days.');
+ H2('Scenario × country grid (profit if all volume went to that country)');
+ TB(['Scenario'].concat(mk.map(function(m){return m.n})),S.scen.map(function(s){return [s.n].concat(mk.map(function(m){return usd(stand(m,s).pf)}))}),[2].concat(mk.map(function(){return 1})));
+ var rates=String(S.fxList).split(',').map(parseFloat).filter(function(x){return x>0});
+ H2('Rupee sensitivity (not in the base model)');TB(['₹ per $'].concat(rates.map(String)),[['Plan profit'].concat(rates.map(function(f){return usd(port(null,f).pf)}))],[2].concat(rates.map(function(){return 1})));
+ H2('How each risk is limited');TB(['Risk','Response'],S.mitig,[1,4]);
+ H1('6. Access and plan');
+ Pp('Route: '+S.route.stops+'. '+S.route.text);
+ H2('Tariffs (MFN, indicative)');TB(['Market','India','Kenya','Sri Lanka','Remedies'],S.tariffs,[2,1,1,1,1]);Pp(S.tnote);
+ H2('Non-tariff measures');TB(['Type','Measure'],S.ntm,[1,4]);
+ H2('90-day plan');TB(['Status','Step'],S.plan.map(function(x){return [x.d?'Done':'To do',x.t]}),[1,6]);
+ Pp('Plan B: '+S.planB);Pp(S.later);
+ H1('7. Data used and caveats');
+ UL(['ITC Trade Map, HS 090240: list of exporting countries (2025), list of importing markets (2025), India\'s exports by destination (2021–2025 series and 2025 snapshot), and Iraq-reported imports by supplier (2021–2024) for the mirror check. Values in US$ thousand and tonnes.','Iraqi customs tariff copy (Iraq duty), SFDA and trade.gov (Saudi requirements), Food Business ME (September 2026) for the Aqaba route and congestion.','Excel cost model for the cost build, the stress tests and the independent recalculation of all slide numbers.','Course method (Session 8): product and code, prove the edge, market scan, score and shortlist, size and stress, access check.']);
+ UL(['Unverified: the Iraq 10% duty and the Saudi 5% duty (MacMap has no Iraq data), Iraqi conformity and importer-registration requirements, and the 8-digit Indian tariff line.','Judgement: route-risk scores, the 45-day Aqaba transit, and the freight, duty and FOB price placeholders for every market other than Iraq.','Trade Map "India share" is India-reported exports divided by the partner\'s imports; Iraq\'s own data show a lower share (40.5%).','History dates for 1953 and 1970 were not cross-checked.']);
+ var nk=Object.keys(S.notes||{}).filter(function(k){return S.notes[k]});if(nk.length){H1('My notes');UL(nk.map(function(k){return k+': '+S.notes[k]}))}
+ return R}
+function repHtml(R){var o='';R.forEach(function(b){if(b.t==='title')o+='<h1>'+esc(b.x)+'</h1>';else if(b.t==='sub')o+='<p class="rsub">'+esc(b.x)+'</p>';else if(b.t==='h1')o+='<h2>'+esc(b.x)+'</h2>';else if(b.t==='h2')o+='<h3>'+esc(b.x)+'</h3>';else if(b.t==='p')o+='<p>'+esc(b.x)+'</p>';
+ else if(b.t==='ul')o+='<ul>'+b.x.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+ else if(b.t==='tb'){o+='<div class="tw"><table><tr>'+b.h.map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr>'+b.r.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}});return o}
+function repMd(R){var o='';R.forEach(function(b){if(b.t==='title')o+='# '+b.x+'\n\n';else if(b.t==='sub')o+='*'+b.x+'*\n\n';else if(b.t==='h1')o+='## '+b.x+'\n\n';else if(b.t==='h2')o+='### '+b.x+'\n\n';else if(b.t==='p')o+=b.x+'\n\n';
+ else if(b.t==='ul')o+=b.x.map(function(x){return '- '+x}).join('\n')+'\n\n';
+ else if(b.t==='tb'){var c=function(s){return String(s).replace(/\|/g,'/').replace(/\n/g,' ')};o+='| '+b.h.map(c).join(' | ')+' |\n|'+b.h.map(function(){return ' --- |'}).join('')+'\n'+b.r.map(function(r){return '| '+r.map(c).join(' | ')+' |'}).join('\n')+'\n\n'}});return o}
+function repHtmlFile(R){return '<!doctype html><html><head><meta charset="utf-8"><title>Indian Black Tea Export Plan - Vedant Khaitan-DM272088</title><style>body{font-family:Arial,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#12231D;font-size:14px;line-height:1.5}h1{color:#16694F}h2{color:#16694F;border-bottom:2px solid #DCE6E1;padding-bottom:4px;margin-top:28px}h3{color:#16694F}table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:12.5px}th{background:#16694F;color:#fff;text-align:left;padding:6px 8px}td{border:1px solid #DCE6E1;padding:5px 8px;vertical-align:top}.rsub{color:#5A6E66}.tw{overflow-x:auto}</style></head><body>'+repHtml(R)+'</body></html>'}
+function xe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+function wp(txt,o){o=o||{};return '<w:p><w:pPr>'+(o.st?'<w:pStyle w:val="'+o.st+'"/>':'')+(o.sp?'<w:spacing w:before="0" w:after="'+o.sp+'"/>':'')+'</w:pPr><w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+xe(txt)+'</w:t></w:r></w:p>'}
+function docxBody(R){var o='',TW=10400;R.forEach(function(b){if(b.t==='title')o+=wp(b.x,{st:'Title'});else if(b.t==='sub')o+=wp(b.x,{c:'5A6E66',sp:200});else if(b.t==='h1')o+=wp(b.x,{st:'Heading1'});else if(b.t==='h2')o+=wp(b.x,{st:'Heading2'});else if(b.t==='p')o+=wp(b.x);
+ else if(b.t==='ul')b.x.forEach(function(x){o+=wp('•  '+x,{st:'ListParagraph'})});
+ else if(b.t==='tb'){var n=b.h.length,w=b.w||b.h.map(function(){return 1}),sw=0;w.forEach(function(x){sw+=x});var cw=w.map(function(x){return Math.floor(TW*x/sw)}),big=n>6,sz=big?15:18;
+  o+='<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="'+TW+'" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+cw.map(function(x){return '<w:gridCol w:w="'+x+'"/>'}).join('')+'</w:tblGrid>';
+  o+='<w:tr><w:trPr><w:tblHeader/></w:trPr>'+b.h.map(function(h,i){return '<w:tc><w:tcPr><w:tcW w:w="'+cw[i]+'" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="16694F"/></w:tcPr>'+wp(h,{b:1,c:'FFFFFF',sz:sz})+'</w:tc>'}).join('')+'</w:tr>';
+  b.r.forEach(function(r,ri){o+='<w:tr>'+r.map(function(c,i){return '<w:tc><w:tcPr><w:tcW w:w="'+cw[i]+'" w:type="dxa"/>'+(ri%2?'<w:shd w:val="clear" w:color="auto" w:fill="EAF1EE"/>':'')+'</w:tcPr>'+wp(String(c),{sz:sz})+'</w:tc>'}).join('')+'</w:tr>'});
+  o+='</w:tbl>'+wp('',{sp:120})}});
+ return o}
+function makeDocx(R){if(typeof JSZip==='undefined')return Promise.reject({code:'nozip'});var z=new JSZip(),ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+ z.file('word/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles '+ns+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
+  '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+
+  '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="16694F"/><w:sz w:val="44"/></w:rPr></w:style>'+
+  '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="16694F"/><w:sz w:val="30"/></w:rPr></w:style>'+
+  '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="333333"/><w:sz w:val="24"/></w:rPr></w:style>'+
+  '<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="360" w:hanging="260"/><w:spacing w:after="60"/></w:pPr></w:style>'+
+  '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:color="BFCFC8"/><w:left w:val="single" w:sz="4" w:color="BFCFC8"/><w:bottom w:val="single" w:sz="4" w:color="BFCFC8"/><w:right w:val="single" w:sz="4" w:color="BFCFC8"/><w:insideH w:val="single" w:sz="4" w:color="BFCFC8"/><w:insideV w:val="single" w:sz="4" w:color="BFCFC8"/></w:tblBorders><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>');
+ z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+ns+'><w:body>'+docxBody(R)+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="720" w:bottom="900" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>');
+ return z.generateAsync({type:'blob'})}
+var DL=null;
+function rReport(){return head(7,'Final report','The whole process on one page: product, edge, market choice, volume, money, risk and access, with your data and results. Download it as a Word file, a Markdown file or a web page.','<b>What to do:</b> check the preview, change anything you want on the earlier steps, then download. The report is rebuilt from your current numbers every time you open this page or press a button.')+
+ '<div class="chips"><button class="btn pri" type="button" data-act="dl" data-f="docx">Download Word report (.docx)</button><button class="btn" type="button" data-act="dl" data-f="md">Download Markdown (.md)</button><button class="btn" type="button" data-act="dl" data-f="html">Download web page (.html)</button><button class="btn" type="button" data-act="copyMd">Copy report text</button></div><div id="dlMsg" class="msg note" hidden></div><h3 style="margin-top:18px">Preview</h3><div class="rep" id="repBox">'+repHtml(report())+'</div></div>'}
+function doDownload(f){var R=report(),name='Indian_Black_Tea_Export_Plan_Vedant_Khaitan_DM272088.'+f,mg=$('dlMsg');
+ function fail(m){mg.hidden=false;mg.textContent=m}
+ if(!DL){fail('Downloads are not available in this view. Use "Copy report text" and paste it into a document.');return}
+ var p=f==='docx'?makeDocx(R):Promise.resolve(f==='md'?repMd(R):repHtmlFile(R));
+ p.then(function(d){return DL.save({filename:name,data:d})}).then(function(){mg.hidden=false;mg.textContent='Saved '+name}).catch(function(e){var c=e&&e.code;fail(c==='declined'?'Download cancelled.':c==='nozip'?'The Word builder did not load. Try the Markdown or web page download.':c==='host_unavailable'?'This app cannot save files. Open the portal in a browser to download.':'Could not save the file ('+(c||'error')+'). Try again, or use Copy report text.')})}
+
+function rEdge(){var e=S.edge,k='',base='border:0;background:transparent;padding:0;';e.kpis.forEach(function(x,i){k+='<div style="background:var(--soft);border-radius:12px;padding:14px"><input class="tin" style="'+base+'font-family:var(--f-num);font-size:22px;font-weight:700;color:var(--jade-d)" data-k="edge.kpis.'+i+'.0" data-t="s" value="'+esc(x[0])+'" aria-label="Figure"><input class="tin" style="'+base+'padding-top:2px;font-weight:700" data-k="edge.kpis.'+i+'.1" data-t="s" value="'+esc(x[1])+'" aria-label="Label"><input class="tin" style="'+base+'font-size:13px;color:var(--mute)" data-k="edge.kpis.'+i+'.2" data-t="s" value="'+esc(x[2])+'" aria-label="Detail"></div>'});
+ return head(2,'Our edge','India is a top exporter, sells above the world price and is still growing. Show the numbers that prove it.','<b>What to do:</b> keep the Trade Map figures or type your own. Every figure on this page is editable.')+
+ '<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:20px">'+k+'</div>'+
+ '<div class="cols"><div><h3>Top rivals (size × similarity)</h3>'+rowsTable('edge.rivals',['Rival','Exports $m','ESI','Unit value $/t'])+'</div><div><h3>Where India sells today (2025)</h3>'+rowsTable('edge.dest',['Market','Exports $m','% of India'])+'</div></div>'+
+ '<h3 style="margin-top:6px">Reading of the data</h3><textarea class="tin" data-k="edge.note" data-t="s" aria-label="Reading of the data">'+esc(e.note)+'</textarea>'+notes('edge')+'</div>'}
+function rMarket(){
+ var sl='';KEYS.forEach(function(k){sl+='<div class="ctl"><label for="w_'+k+'">'+LAB[k]+'</label><input type="range" id="w_'+k+'" min="0" max="60" step="5" data-k="w.'+k+'" data-t="n" value="'+S.w[k]+'"><output data-show="w.'+k+'"></output></div>'});
+ var pr='';PRE.forEach(function(p,i){pr+='<button class="btn sm" type="button" data-act="preset" data-i="'+i+'" id="pre'+i+'">'+p[0]+'</button>'});
+ var th='<tr><th>On</th><th>Market</th>';KEYS.forEach(function(k){th+='<th class="r">'+LAB[k]+' <span style="text-transform:none;letter-spacing:0">'+UNIT[k]+'</span></th>'});th+='<th class="r">Imports t</th><th class="r">Score</th><th></th></tr>';
+ var tr='';S.markets.forEach(function(m,i){var b='markets.'+i+'.';tr+='<tr id="mrow'+m.id+'"><td><input type="checkbox" data-k="'+b+'on" data-t="b" '+(m.on?'checked':'')+' aria-label="Include '+esc(m.n)+'" style="width:18px;height:18px;accent-color:var(--jade)"></td><td style="min-width:120px">'+tI(b+'n',{al:'Market name'})+'</td>';
+  KEYS.forEach(function(k){tr+='<td style="min-width:92px">'+nI(b+k,{al:LAB[k]+' '+m.n,step:k==='rt'?1:'any',min:k==='rt'?1:null,max:k==='rt'?5:null})+'<span class="badge" id="sc'+m.id+k+'"></span></td>'});
+  tr+='<td style="min-width:100px">'+nI(b+'t',{al:'Imports tonnes'})+'</td><td class="r" id="tt'+m.id+'" style="font-family:var(--f-num);font-weight:700"></td><td><button class="btn sm del" type="button" data-act="delMk" data-i="'+i+'" aria-label="Remove '+esc(m.n)+'">✕</button></td></tr>'});
+ var bins='';['imp','g','uv','sh','fl'].forEach(function(k){bins+='<tr><td><b>'+LAB[k]+'</b> '+UNIT[k]+'</td>';for(var j=0;j<4;j++)bins+='<td>'+nI('bins.'+k+'.'+j,{al:LAB[k]+' limit '+(j+1)})+'</td>';bins+='</tr>'});
+ return head(3,'Market choice','Score every candidate country, then decide which of them get volume. Each factor is scored 1 to 5 from fixed bins, then weighted.','<b>What to do:</b> 1) pick a weight preset or move the sliders, 2) edit any market number or add a country, 3) send volume to the top markets with one click, or set your own mix in the next step. The UAE is left out as a re-export hub.')+
+ '<div class="cols"><div><h3>Weights</h3><div class="chips">'+pr+'</div>'+sl+'<p style="font-size:13px;color:var(--mute);margin:6px 0 0">Weights are rescaled to add up to 100%.</p></div><div><h3>Ranking</h3><div id="rank"></div><div id="rankNote"></div><h3 style="margin-top:14px">Send volume to the top markets</h3>'+mixButtons()+'</div></div>'+
+ '<h3 style="margin-top:22px">Scorecard: raw value, with its 1–5 score underneath</h3><div class="tw"><table>'+th+tr+'</table></div>'+
+ '<div class="chips" style="margin-top:10px"><input class="tin" id="newMk" style="max-width:220px" placeholder="New country name" aria-label="New country name"><button class="btn sm" type="button" data-act="addMk">+ Add country</button></div>'+
+ '<details><summary>Scoring bins (a value at or above a limit earns the next score)</summary><div class="tw" style="margin-top:10px"><table><tr><th>Factor</th><th>Score 2 from</th><th>Score 3 from</th><th>Score 4 from</th><th>Score 5 from</th></tr>'+bins+'</table></div><p style="font-size:13px;color:var(--mute)">Route risk is a judgement: 5 open, 4 delays, 3 congested, 2 main port cut off, 1 closed.</p></details>'+notes('market')+'</div>'}
+function rVolume(){var ci='';
+ S.m.costs.forEach(function(c,j){ci+='<div class="fld"><div>'+tI('m.costs.'+j+'.n',{al:'Cost name'})+(j===0?'<small style="color:var(--mute);font-size:12.5px">Finance cost is charged on this line</small>':'')+'</div><div style="display:flex;gap:6px;align-items:center">'+nI('m.costs.'+j+'.v',{u:'₹/kg',al:'Cost value'})+(j>0?'<button class="btn sm del" type="button" data-act="delCost" data-i="'+j+'" aria-label="Remove cost">✕</button>':'')+'</div></div>'});
+ var rows='';S.markets.forEach(function(m,i){if(!m.on)return;var b='markets.'+i+'.',c=function(id){return '<td class="r live" id="'+id+m.id+'"></td>'};
+  rows+='<tr id="drow'+m.id+'"><td style="min-width:110px"><b>'+esc(m.n)+'</b></td><td>'+nI(b+'alloc',{al:'Share of volume '+m.n,u:'%'})+'</td><td>'+nI(b+'fob',{al:'FOB price '+m.n})+'</td><td>'+nI(b+'frt',{al:'Freight '+m.n})+'</td><td>'+nI(b+'duty',{al:'Duty '+m.n})+'</td><td>'+nI(b+'days',{al:'Days '+m.n})+'</td><td>'+nI(b+'xfix',{al:'Extra fixed cost '+m.n})+'</td>'+c('dt')+c('dp')+c('dc')+c('dl')+c('dm')+c('dr')+'</tr>'});
+ return head(4,'How much','Set the volume and the deal terms for every market in the plan, and see what each country adds to the year.','<b>What to do:</b> 1) set shared costs on the left, 2) give each market a share of volume (shares are rescaled to 100%) and its own price, freight, duty and payment days, 3) read the portfolio result on the right and compare all countries below. A market with 0% is not in the plan but is still compared.')+
+ '<div class="cols"><div><h3>Shared: volume and costs</h3>'+nF('m.tpc','Tonnes per container',{u:'t'})+nF('m.cpw','Containers per week (all markets)',{})+nF('m.wks','Weeks shipped',{})+
+ '<h3 style="margin-top:18px">Variable cost per kg</h3>'+ci+'<div class="chips"><button class="btn sm" type="button" data-act="addCost">+ Add cost line</button></div>'+
+ nF('m.rate','Finance rate',{u:'% a year'})+'<h3 style="margin-top:18px">Fixed costs and exchange rate</h3>'+nF('m.fixed','Shared fixed costs for the year',{u:'₹ lakh'})+nF('m.fx','Exchange rate',{u:'₹ per $'})+'</div>'+
+ '<div><h3>Portfolio result</h3><div class="eq" id="eq"></div><div class="kv" id="kv"></div><div id="cap"></div></div></div>'+
+ '<h3 style="margin-top:22px">Market deal terms <span style="text-transform:none;letter-spacing:0;color:var(--mute)">(edit the white boxes; the grey columns calculate)</span></h3>'+mixButtons()+
+ '<div class="tw"><table><tr><th>Market</th><th>Share of volume</th><th>FOB $/t</th><th>Freight $/t</th><th>Duty %</th><th>Days to cash</th><th>Extra fixed ₹ lakh</th><th class="r">Tonnes</th><th class="r">% of imports</th><th class="r">CFR $/t</th><th class="r">Landed $/t</th><th class="r">Margin $/t</th><th class="r">Profit added</th></tr>'+rows+'<tr class="totr"><td><b>Plan total</b></td><td id="tsh" class="r"></td><td colspan="5"></td><td class="r live" id="tvol"></td><td colspan="4"></td><td class="r live" id="tprof"></td></tr></table></div><div id="pnote"></div>'+
+ '<h3 style="margin-top:24px">All countries side by side <span style="text-transform:none;letter-spacing:0;color:var(--mute)">(as if all volume went to that country)</span></h3><p style="font-size:13.5px;color:var(--mute);margin:0 0 8px">Profit differs between countries once each has its own FOB price, freight, days to cash and extra costs. FOB headroom is how much more per tonne we could charge before the landed price passes that market\'s average import price (negative means we are already above it).</p><div class="tw"><table id="cmp"></table></div><div id="cmpBars" style="margin-top:12px"></div>'+notes('volume')+'</div>'}
+function rRisk(){var sc2='';S.scen.forEach(function(s,i){var b='scen.'+i+'.';sc2+='<tr><td style="min-width:170px">'+tI(b+'n',{al:'Scenario name'})+'</td><td>'+nI(b+'fr',{al:'Freight not recovered'})+'</td><td>'+nI(b+'pr',{al:'Price fall'})+'</td><td>'+nI(b+'vo',{al:'Volume fall'})+'</td><td>'+nI(b+'dl',{al:'Payment delay'})+'</td><td><button class="btn sm del" type="button" data-act="delScen" data-i="'+i+'" aria-label="Remove scenario">✕</button></td></tr>'});
+ return head(5,'Money and risk','Define what could go wrong. Each scenario is a mix of four shocks applied to every market in the plan. The worst scenario feeds the summary strip.','<b>What to do:</b> keep the scenarios or edit them. A shock of 0 switches that shock off. The grid at the bottom shows how each country would hold up on its own.')+
+ '<h3>Scenarios</h3><div class="tw"><table><tr><th>Name</th><th>Freight lost $/t</th><th>Price fall %</th><th>Volume fall %</th><th>Payment delay days</th><th></th></tr>'+sc2+'</table></div><div class="chips" style="margin-top:8px"><button class="btn sm" type="button" data-act="addScen">+ Add scenario</button></div>'+
+ '<div class="cols" style="margin-top:14px"><div><h3>Plan profit by scenario</h3><div id="scenBars"></div></div><div><h3>Results for the plan</h3><div class="tw"><table id="scT"></table></div></div></div>'+
+ '<div id="tol"></div>'+
+ '<h3 style="margin-top:22px">Scenario × country grid <span style="text-transform:none;letter-spacing:0;color:var(--mute)">(profit if all volume went to that country)</span></h3><div class="tw"><table id="mx"></table></div>'+
+ '<div class="cols" style="margin-top:20px"><div><h3>How we limit each risk</h3>'+rowsTable('mitig',['Risk','Response'])+'</div><div><h3>Rupee sensitivity (not in the base model)</h3>'+tF('fxList','Rates to test (₹ per $), comma separated')+'<div class="tw"><table id="fxT"></table></div></div></div>'+notes('risk')+'</div>'}
+function stopsHtml(){return S.route.stops.split(',').map(function(x){return x.trim()}).filter(Boolean).map(function(x,i){return (i?'<span class="arrow">→</span>':'')+'<span class="stop">'+esc(x)+'</span>'}).join('')}
+function rAccess(){var pl='';S.plan.forEach(function(x,i){pl+='<div class="it'+(x.d?' done':'')+'"><input type="checkbox" data-k="plan.'+i+'.d" data-t="b" '+(x.d?'checked':'')+' aria-label="Done"><input class="tin" data-k="plan.'+i+'.t" data-t="s" value="'+esc(x.t)+'" aria-label="Plan step"><button class="btn sm del" type="button" data-act="delPlan" data-i="'+i+'" aria-label="Remove step">✕</button></div>'});
+ return head(6,'Access and plan','Can the tea get in, at what duty, with which papers, and what do we do first.','<b>What to do:</b> confirm the unverified items with a buyer or MacMap, edit the routes, then work through the checklist. Ticks are saved.')+
+ '<h3>Route</h3><div class="route" id="routeV">'+stopsHtml()+'</div>'+tF('route.stops','Stops, comma separated')+tF('route.text','Route notes')+
+ '<div class="cols" style="margin-top:14px"><div><h3>Tariffs (MFN, indicative)</h3>'+rowsTable('tariffs',['Market','India','Kenya','Sri Lanka','Remedies'])+'<textarea class="tin" data-k="tnote" data-t="s" aria-label="Tariff note">'+esc(S.tnote)+'</textarea>'+
+ '<h3 style="margin-top:18px">Non-tariff measures</h3>'+rowsTable('ntm',['Type','Measure'])+'</div>'+
+ '<div><h3>90-day plan</h3><div class="cl">'+pl+'</div><div class="chips" style="margin-top:8px"><button class="btn sm" type="button" data-act="addPlan">+ Add step</button></div>'+
+ '<h3 style="margin-top:18px">Plan B</h3><textarea class="tin" data-k="planB" data-t="s" aria-label="Plan B">'+esc(S.planB)+'</textarea><h3 style="margin-top:14px">Years 2 and 3</h3><textarea class="tin" data-k="later" data-t="s" aria-label="Years 2 and 3">'+esc(S.later)+'</textarea></div></div>'+notes('access')+'</div>'}
+
+function barRow(nm,w,txt,cls){return '<div class="bar'+(cls||'')+'"><span class="nm" title="'+esc(nm)+'">'+esc(nm)+'</span><span class="tr"><span class="fl" style="width:'+w+'%"></span></span><span class="vl">'+txt+'</span></div>'}
+function setT(id,t){var e=$(id);if(e)e.textContent=t}
+function refresh(){
+ var B=port(),W=worst(),p=B.p;
+ $('ttl').textContent=PROD.name+' export portal';$('sub').textContent='HS '+PROD.hs+' · '+PROD.form;$('railSub').textContent='HS '+PROD.hs;
+ var mn=B.rows.length?mixName(B):'none';
+ var cells=[['Markets in plan',esc(mn),'',mn],['Volume',f0(B.vol)+' t',''],['Revenue (FOB)',money(B.rev),''],['Profit',money(B.pf),B.pf<0?'bad':'good'],['Break-even',B.be===null?'none':f0(B.be)+' t',''],['Worst-case profit',money(W.r.pf),W.r.pf<0?'bad':'good']];
+ $('sum').innerHTML=cells.map(function(c,i){return '<div class="c'+(i===0?' wide':'')+'"><div class="l">'+c[0]+'</div><div class="v '+c[2]+'" title="'+esc(c[3]||'')+'">'+c[1]+'</div></div>'}).join('');
+ var vd=$('verdict'),top=B.rows.slice().sort(function(a,b){return b.a-a.a})[0],conc=top&&B.rows.length===1?' All volume goes to '+esc(top.m.n)+'; add a second market to spread the risk.':'';
+ if(B.pf<0){vd.className='verdict bad';vd.textContent='The plan loses '+money(-B.pf)+' in the base case. Raise prices, cut costs or cut fixed costs.'}
+ else if(W.r.pf<0){vd.className='verdict mid';vd.textContent='Profitable in the base case ('+money(B.pf)+'), but "'+W.s.n+'" loses '+money(-W.r.pf)+'.'+conc.replace(/&amp;/g,'&')}
+ else{vd.className='verdict good';vd.textContent='Profitable in every scenario, with at least '+money(W.r.pf)+' in the worst one.'+conc.replace(/&amp;/g,'&')}
+ var sh=document.querySelectorAll('[data-show]');for(var i=0;i<sh.length;i++){var e=sh[i],v=get(e.getAttribute('data-show')),s=0;KEYS.forEach(function(k){s+=S.w[k]});e.textContent=Math.round(v/(s||1)*100)+'%'}
+ var st=STEPS[idx].id;
+ if(st==='market')refMarket(B);if(st==='volume')refVolume(B);if(st==='risk')refRisk(B);
+ var nv=$('nav').querySelectorAll('button');for(var j=0;j<nv.length;j++)nv[j].className=j<idx?'done':'';
+ PRE.forEach(function(x,i){var b=$('pre'+i);if(b)b.className='btn sm'+(KEYS.every(function(k,j){return S.w[k]===x[1][j]})?' on':'')})}
+function refMarket(B){var rk=ranked(),inPlan={};B.rows.forEach(function(x){inPlan[x.m.id]=x.a});
+ $('rank').innerHTML=rk.map(function(x,i){return barRow(x.m.n+(inPlan[x.m.id]?' ●':''),x.t/5*100,x.t.toFixed(2),i===0?' top':'')}).join('');
+ var top=rk[0];
+ $('rankNote').innerHTML=!top?'':'<div class="msg '+(inPlan[top.m.id]?'ok':'warn')+'">'+(inPlan[top.m.id]?esc(top.m.n)+' leads and is in your plan. ':esc(top.m.n)+' leads under these weights but is not in your plan. ')+'● marks markets that get volume: '+(B.rows.length?esc(mixName(B)):'none')+'.</div>';
+ S.markets.forEach(function(x){KEYS.forEach(function(k){var e=$('sc'+x.id+k);if(e)e.textContent='score '+sc(x,k)});var t=$('tt'+x.id);if(t)t.textContent=x.on?tot(x).toFixed(2):'-';var rw=$('mrow'+x.id);if(rw)rw.className=inPlan[x.id]?'pick':''})}
+function refVolume(B){var p=B.p,ceilMsg=[];
+ var fobAvg=B.vol?B.rev/B.vol:0,vcAvg=fobAvg-B.avg;
+ $('eq').innerHTML='<span class="c">$'+f0(fobAvg)+' avg FOB</span>−<span class="c">$'+f0(vcAvg)+' cost</span>=<span class="c">'+usd(B.avg)+'/t</span>×<span class="c">'+f0(B.vol)+' t</span>−<span class="c">'+money(p.fixed+B.rows.reduce(function(a,x){return a+x.r.xf},0))+' fixed</span>=<span class="c res'+(B.pf<0?' neg':'')+'">'+money(B.pf)+'</span>';
+ var sd=0;B.rows.forEach(function(x){sd+=x.a});
+ $('kv').innerHTML=[['Markets in plan',B.rows.length],['Volume',f0(B.vol)+' t ('+(p.tpc?(B.vol/p.tpc).toFixed(0):0)+' containers)'],['Revenue (FOB)',money(B.rev)],['Average margin per tonne','$'+B.avg.toFixed(1)],['Plan profit',money(B.pf)],['Break-even volume',B.be===null?'none (margin ≤ 0)':f0(B.be)+' t ('+(B.be/(p.tpc||1)).toFixed(1)+' containers)'],['Price can fall by',B.rev?(B.pf/B.rev*100).toFixed(1)+'% before profit is zero':'-'],['Peak working capital','₹'+B.wc.toFixed(2)+' crore']].map(function(x){return '<div>'+x[0]+'</div><div>'+x[1]+'</div>'}).join('');
+ var tsh=0;onMk().forEach(function(m){tsh+=Math.max(0,+m.alloc||0)});
+ var shr=shares(),msgs='';
+ S.markets.forEach(function(m){if(!m.on)return;var a=shr[m.id]||0,r=mc(m,p,{},a),cfr=(+m.fob||0)+(+m.frt||0),land=cfr*(1+(+m.duty||0)/100),share=m.t?r.vol/m.t*100:0,ceil=(+m.t||0)*.01;
+  setT('dt'+m.id,f0(r.vol));var e=$('dp'+m.id);if(e){e.textContent=share.toFixed(2)+'%';e.className='r live'+(a>0&&r.vol>ceil?' bad':'')}
+  setT('dc'+m.id,'$'+f0(cfr));setT('dl'+m.id,'$'+f0(land));setT('dm'+m.id,'$'+r.mg.toFixed(1));setT('dr'+m.id,a>0?usd(r.c):'-');
+  if(a>0){ceilMsg.push(share<=1?'<div class="msg ok">'+esc(m.n)+': '+share.toFixed(2)+'% of its imports ('+f0(m.t)+' t). Within the 1% rule of thumb for a new entrant.</div>':'<div class="msg warn">'+esc(m.n)+': '+share.toFixed(2)+'% of its imports ('+f0(m.t)+' t). Above the 1% rule of thumb, so aggressive for a new entrant.</div>');
+   if(m.n==='Iraq')ceilMsg.push('<div class="msg note">Iraq top-down check: 2.5% of the 18,642 t Iraq records from India in 2024 is '+f0(.025*18642)+' t, against '+f0(r.vol)+' t here. Our CFR is '+((cfr/2055-1)*100).toFixed(1)+'% above the $2,055/t Iraq records for Indian tea, and landed '+((land/2028-1)*100).toFixed(0)+'% above Sri Lanka\'s $2,028/t: the main price risk.</div>');
+   else if(cfr>(+m.uv||0)*1.0)ceilMsg.push('<div class="msg note">'+esc(m.n)+': our CFR ($'+f0(cfr)+'/t) is above the market\'s average import price ($'+f0(m.uv)+'/t). '+esc(m.src||'')+'</div>')}});
+ $('cap').innerHTML=ceilMsg.join('');
+ var ts=$('tsh');if(ts){ts.textContent=tsh.toFixed(0)+'%';ts.className='r live'+(Math.abs(tsh-100)>0.5?' bad':'')}setT('tvol',f0(B.vol)+' t');setT('tprof',usd(B.pf));
+ $('pnote').innerHTML=Math.abs(tsh-100)>0.5?'<div class="msg note">Shares add up to '+tsh.toFixed(0)+'%. They are rescaled to 100% for every calculation.</div>':'';
+ var rk={};ranked().forEach(function(x,i){rk[x.m.id]=x.t});
+ var h='<tr><th>Country</th><th class="r">Score</th><th class="r">Margin $/t</th><th class="r">Profit (all here)</th><th class="r">Break-even t</th><th class="r">Volume vs 1% of imports</th><th class="r">Landed vs avg import price</th><th class="r">FOB headroom $/t</th><th class="r">Worst-case profit</th><th></th></tr>',bars=[],mx=1,rowsC=[];
+ onMk().forEach(function(m){var s=stand(m),wcs=Math.min.apply(null,S.scen.map(function(sc){return stand(m,sc).pf})),cfr=(+m.fob||0)+(+m.frt||0),land=cfr*(1+(+m.duty||0)/100),ceil=(+m.t||0)*.01;
+  rowsC.push({m:m,s:s,w:wcs,land:land,ceil:ceil,hd:(+m.uv||0)/(1+(+m.duty||0)/100)-(+m.frt||0)-(+m.fob||0)});mx=Math.max(mx,Math.abs(s.pf))});
+ rowsC.sort(function(a,b){return b.s.pf-a.s.pf});
+ rowsC.forEach(function(x){h+='<tr><td><b>'+esc(x.m.n)+'</b></td><td class="r">'+(rk[x.m.id]||0).toFixed(2)+'</td><td class="r">$'+x.s.r.mg.toFixed(1)+'</td><td class="r"><b>'+usd(x.s.pf)+'</b></td><td class="r">'+(x.s.be===null?'none':f0(x.s.be))+'</td><td class="r" style="color:'+(x.s.r.vol>x.ceil?'var(--bad)':'var(--jade-d)')+'">'+f0(x.s.r.vol)+' / '+f0(x.ceil)+' t</td><td class="r">'+((x.land/(+x.m.uv||1)-1)*100).toFixed(0)+'%</td><td class="r" style="color:'+(x.hd<0?'var(--bad)':'var(--jade-d)')+'">'+(x.hd<0?'−':'+')+'$'+f0(Math.abs(x.hd))+'</td><td class="r" style="color:'+(x.w<0?'var(--bad)':'inherit')+'">'+usd(x.w)+'</td><td><button class="btn sm" type="button" data-act="only" data-id="'+x.m.id+'">Use only this</button></td></tr>'});
+ $('cmp').innerHTML=h;
+ $('cmpBars').innerHTML=rowsC.map(function(x){return barRow(x.m.n,Math.abs(x.s.pf)/mx*100,usd(x.s.pf),x.s.pf<0?' neg':'')}).join('')}
+function refRisk(B){var a=scenP(),mx=1,p=B.p;a.forEach(function(x){mx=Math.max(mx,Math.abs(x.r.pf))});
+ $('scenBars').innerHTML=a.map(function(x){return barRow(x.s.n,Math.abs(x.r.pf)/mx*100,usd(x.r.pf),x.r.pf<0?' neg':'')}).join('');
+ var t='<tr><th>Scenario</th><th class="r">Volume t</th><th class="r">Margin $/t</th><th class="r">Profit</th><th class="r">vs base</th><th class="r">Break-even t</th></tr>';
+ a.forEach(function(x,i){t+='<tr><td>'+esc(x.s.n)+'</td><td class="r">'+f0(x.r.vol)+'</td><td class="r">'+x.r.avg.toFixed(1)+'</td><td class="r"><b>'+usd(x.r.pf)+'</b></td><td class="r">'+(i?usd(x.r.pf-a[0].r.pf):'-')+'</td><td class="r">'+(x.r.be===null?'none':f0(x.r.be))+'</td></tr>'});
+ $('scT').innerHTML=t;
+ var dayCost=0,finV=0;B.rows.forEach(function(x){dayCost+=x.r.vol*p.tea*p.rate/365*1000/p.fx});
+ $('tol').innerHTML='<div class="msg ok"><b>How much can go wrong on its own before the plan\'s profit hits zero:</b> price can fall '+(B.rev?(B.pf/B.rev*100).toFixed(1):'-')+'%; freight not recovered can reach $'+f0(B.vol?B.pf/B.vol:0)+'/t; payment can slip about '+(dayCost?f0(B.pf/dayCost*1):'-')+' days.</div>';
+ var mk=onMk(),h='<tr><th>Scenario</th>';mk.forEach(function(m){h+='<th class="r">'+esc(m.n)+'</th>'});h+='</tr>';
+ S.scen.forEach(function(s){h+='<tr><td>'+esc(s.n)+'</td>';mk.forEach(function(m){var v=stand(m,s).pf;h+='<td class="r" style="color:'+(v<0?'var(--bad)':'inherit')+'">'+usd(v)+'</td>'});h+='</tr>'});
+ $('mx').innerHTML=h;
+ var rates=String(S.fxList).split(',').map(function(x){return parseFloat(x)}).filter(function(x){return x>0}),h2='<tr><th>₹ per $</th>';rates.forEach(function(f){h2+='<th class="r">'+f+'</th>'});h2+='</tr><tr><td>Plan profit</td>';
+ rates.forEach(function(f){h2+='<td class="r">'+usd(port(null,f).pf)+'</td>'});$('fxT').innerHTML=h2+'</tr>'}
+
+function ccyLabel(){$('bCur').textContent='Totals in '+(S.ccy==='usd'?'$ (switch to ₹)':'₹ (switch to $)')}
+function drawNav(){$('nav').innerHTML=STEPS.map(function(s,i){return '<button type="button" data-go="'+i+'"'+(i===idx?' aria-current="step"':'')+'><i>'+(i+1)+'</i>'+s.t+'</button>'}).join('')}
+function drawStep(){$('step').innerHTML=STEPS[idx].r();
+ $('pager').innerHTML=(idx?'<button class="btn" type="button" data-go="'+(idx-1)+'">← '+STEPS[idx-1].t+'</button>':'<span></span>')+(idx<STEPS.length-1?'<button class="btn pri" type="button" data-go="'+(idx+1)+'">'+STEPS[idx+1].t+' →</button>':'<button class="btn pri" type="button" data-act="dl" data-f="docx">Download Word report</button>');
+ drawNav();drawBanner();ccyLabel();refresh()}
+function go(i){idx=Math.max(0,Math.min(STEPS.length-1,i));history.replaceState(null,'','#'+STEPS[idx].id);drawStep();window.scrollTo(0,0)}
+function summaryText(){var B=port(),w=worst(),rk=ranked();
+ return [PROD.name+' (HS '+PROD.hs+') export plan','Markets in plan: '+(B.rows.length?mixName(B):'none'),'Scorecard leader under current weights: '+(rk[0]?rk[0].m.n+' ('+rk[0].t.toFixed(2)+')':'-'),
+ 'Volume: '+f0(B.vol)+' t, revenue '+usd(B.rev),'Average margin: $'+B.avg.toFixed(1)+'/t','Year-1 profit: '+usd(B.pf)+'; break-even '+(B.be===null?'none':f0(B.be)+' t'),
+ 'Worst case ('+w.s.n+'): '+usd(w.r.pf),'Plan B: '+S.planB].concat(B.rows.map(function(x){return '  '+x.m.n+': '+f0(x.r.vol)+' t at $'+f0(x.r.fob)+'/t FOB, profit added '+usd(x.r.c)})).join('\n')}
+function toolsHtml(){var sn='';S.snaps.forEach(function(x,i){sn+='<div class="snap"><span><b>'+esc(x.n)+'</b> <span style="color:var(--mute)">'+esc(x.d)+'</span></span><span><button class="btn sm" type="button" data-act="loadSnap" data-i="'+i+'">Load</button> <button class="btn sm del" type="button" data-act="delSnap" data-i="'+i+'">✕</button></span></div>'});
+ return '<div class="card"><h2>Tools</h2><p class="why">Everything saves automatically in this browser. Snapshots keep several versions, for example one market mix each.</p><div class="cols"><div><h3>Snapshots</h3><div class="chips"><input class="tin" id="snapN" style="max-width:240px" placeholder="Snapshot name" aria-label="Snapshot name"><button class="btn sm" type="button" data-act="saveSnap">Save current</button></div>'+(sn||'<p style="font-size:13.5px;color:var(--mute)">No snapshots yet.</p>')+'</div>'+
+ '<div><h3>Share or move your work</h3><div class="chips"><button class="btn sm" type="button" data-act="copySum">Copy plan summary</button><button class="btn sm" type="button" data-act="copyJson">Copy settings</button></div><textarea class="tin" id="jsonBox" placeholder="Paste copied settings here, then press Apply" aria-label="Settings text"></textarea><div class="chips" style="margin-top:8px"><button class="btn sm" type="button" data-act="applyJson">Apply pasted settings</button><button class="btn sm del" type="button" data-act="reset">Reset everything</button></div></div></div></div>'}
+function showTools(txt){var t=$('tools');t.hidden=false;t.innerHTML=toolsHtml();if(txt!=null){var b=$('jsonBox');b.value=txt;b.select()}}
+function copy(txt,okMsg){function fb(){showTools(txt);toast('Select and copy the text shown in Tools')}
+ try{navigator.clipboard.writeText(txt).then(function(){toast(okMsg)},fb)}catch(e){fb()}}
+function fix(){if(!S.markets.length)S.markets=clone(DEF.markets)}
+
+var app=document.body;
+app.addEventListener('input',function(e){var t=e.target,k=t.getAttribute&&t.getAttribute('data-k');if(!k)return;var ty=t.getAttribute('data-t');
+ if(ty==='b')return;
+ var v=ty==='n'?(isFinite(parseFloat(t.value))?parseFloat(t.value):0):t.value;
+ set(k,v);save();if(k==='route.stops'){$('routeV').innerHTML=stopsHtml()}refresh()});
+app.addEventListener('change',function(e){var t=e.target,k=t.getAttribute&&t.getAttribute('data-k');if(!k)return;
+ if(t.getAttribute('data-t')==='b'){set(k,t.checked);save();drawStep()}});
+app.addEventListener('click',function(e){var b=e.target.closest('[data-act],[data-go]');if(!b)return;
+ if(b.hasAttribute('data-go')){go(+b.getAttribute('data-go'));return}
+ var a=b.getAttribute('data-act'),i=+b.getAttribute('data-i'),p=b.getAttribute('data-p');
+ if(a==='preset'){var q=PRE[i][1];KEYS.forEach(function(k,j){S.w[k]=q[j];var s=$('w_'+k);if(s)s.value=q[j]});save();refresh();return}
+ if(a==='mix'){applyMix(i);save();drawStep();toast('Volume mix set: '+MIX[i][0]);return}
+ if(a==='only'){var id=+b.getAttribute('data-id');S.markets.forEach(function(m){m.alloc=m.id===id?100:0});save();drawStep();toast('All volume sent to '+mkt(id).n);return}
+ if(a==='addRow'){var n=+b.getAttribute('data-n'),r=[];for(var j=0;j<n;j++)r.push('');get(p).push(r)}
+ else if(a==='delRow'){get(p).splice(i,1)}
+ else if(a==='addMk'){var nm=($('newMk').value||'').trim()||'New country';S.markets.push(MK(S.nextId++,nm,100,5,3000,10,20,3,30000,300,0,0,'Placeholder values: replace with Trade Map data'))}
+ else if(a==='delMk'){if(S.markets.length<=2){toast('Keep at least two countries');return}S.markets.splice(i,1)}
+ else if(a==='addCost'){S.m.costs.push({n:'New cost',v:0})}else if(a==='delCost'){S.m.costs.splice(i,1)}
+ else if(a==='addScen'){S.scen.push({n:'My scenario',fr:0,pr:0,vo:0,dl:0})}else if(a==='delScen'){if(S.scen.length<=1){toast('Keep at least one scenario');return}S.scen.splice(i,1)}
+ else if(a==='addPlan'){S.plan.push({t:'New step',d:false})}else if(a==='delPlan'){S.plan.splice(i,1)}
+ else if(a==='dl'){doDownload(b.getAttribute('data-f'));return}else if(a==='copyMd'){copy(repMd(report()),'Report text copied');return}
+ else if(a==='copySum'){copy(summaryText(),'Summary copied');return}
+ else if(a==='copyJson'){var c=clone(S);c.snaps=[];copy(JSON.stringify(c),'Settings copied');return}
+ else if(a==='applyJson'){try{var o=JSON.parse($('jsonBox').value),d=clone(DEF);for(var k in o)d[k]=o[k];d.snaps=S.snaps;S=d;fix();save();drawStep();toast('Settings applied')}catch(x){toast('That text is not valid settings')}return}
+ else if(a==='saveSnap'){var c2=clone(S);c2.snaps=[];S.snaps.push({n:($('snapN').value||'').trim()||'Snapshot '+(S.snaps.length+1),d:new Date().toLocaleDateString('en-IN'),s:c2});save();$('tools').innerHTML=toolsHtml();toast('Snapshot saved');return}
+ else if(a==='loadSnap'){var sp=S.snaps[i],sn=S.snaps,d2=clone(DEF);for(var k2 in sp.s)d2[k2]=sp.s[k2];d2.snaps=sn;S=d2;fix();save();drawStep();$('tools').innerHTML=toolsHtml();toast('Loaded '+sp.n);return}
+ else if(a==='delSnap'){S.snaps.splice(i,1);save();$('tools').innerHTML=toolsHtml();return}
+ else if(a==='reset'){if(b.getAttribute('data-sure')!=='1'){b.setAttribute('data-sure','1');b.textContent='Press again to erase all changes';return}var sn2=S.snaps;S=clone(DEF);S.snaps=sn2;save();drawStep();toast('Reset to the starting values');return}
+ save();drawStep()});
+$('bCur').addEventListener('click',function(){S.ccy=S.ccy==='usd'?'inr':'usd';save();ccyLabel();refresh()});
+function theme(t){var r=document.documentElement;if(t)r.setAttribute('data-theme',t);else r.removeAttribute('data-theme');$('bTheme').textContent=t==='light'?'Light theme':t==='dark'?'Dark theme':'Theme: system';try{localStorage.setItem(KEY+'t',t||'')}catch(e){}}
+var th='';try{th=localStorage.getItem(KEY+'t')||''}catch(e){}
+theme(th||null);
+$('bTheme').addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme');theme(c===null?'light':c==='light'?'dark':null)});
+$('bTools').addEventListener('click',function(){var t=$('tools');t.hidden=!t.hidden;if(!t.hidden)t.innerHTML=toolsHtml()});
+window.addEventListener('hashchange',function(){var i=STEPS.map(function(s){return s.id}).indexOf(location.hash.slice(1));if(i>=0&&i!==idx){idx=i;drawStep()}});
+fix();applyScene();try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){DL=d},function(){})}catch(e){}
+if(window.__DBG)window.__T={report:report,makeDocx:makeDocx,repMd:repMd};
+var h0=STEPS.map(function(s){return s.id}).indexOf(location.hash.slice(1));if(h0>=0)idx=h0;
+drawStep();
+})();
+</script>
+
+</body></html>
